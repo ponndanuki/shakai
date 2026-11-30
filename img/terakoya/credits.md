@@ -1,0 +1,1 @@
+- terakoya.jpg: Issunshi Hanasato「文学万代之宝 寺子屋」1844〜48年ごろ、Wikimedia Commons、Public domain
