@@ -336,6 +336,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .chant{position:absolute;left:4%;right:4%;top:9%;text-align:center;color:#fff;font-weight:900;z-index:2}
 .chant .w{display:inline-block;margin:0 .1em;font-size:clamp(32px,9.6vw,70px);-webkit-text-stroke:6px #111;paint-order:stroke fill;animation:tpop .35s cubic-bezier(.2,1.6,.4,1) both;color:var(--mc);font-family:sans-serif}
 .chant img{width:clamp(90px,26vw,150px);height:clamp(90px,26vw,150px);border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 22px var(--mc);display:block;margin:0 auto 8px}
+.chant.kara{top:6%}
+.chant.kara img{width:clamp(60px,17vw,100px);height:clamp(60px,17vw,100px)}
+.chant .kt{font-size:clamp(22px,6vw,40px)}
+.chant .kl{line-height:1.45}
+.chant .kw{display:inline-block;margin:0 .18em;font-size:clamp(27px,7.4vw,54px);-webkit-text-stroke:5px #111;paint-order:stroke fill;color:#e8eeff;opacity:.45;font-family:sans-serif;transition:color .25s,opacity .25s}
+.chant .kw.cur{color:var(--mc);opacity:1;animation:tpop .35s cubic-bezier(.2,1.6,.4,1) both}
+.chant .kw.done{color:#a9c2e8;opacity:.85}
 .flash{position:absolute;inset:0;background:#fff;animation:fl .35s forwards;pointer-events:none;z-index:5}
 @keyframes fl{from{opacity:.75}to{opacity:0}}
 .vgr{position:absolute;left:8%;right:8%;top:20%;z-index:2}
@@ -386,6 +393,19 @@ function useBGM(src){BGM=new Audio(src);BGM.loop=true;BGM.volume=.16;
 function sing(o){const b=studio();const box=el('chant','',b);const y=o.pup?o.pup({parent:b,x:50,y:0,w:'clamp(150px,50vw,300px)'}):null;
  const {T0,BAR,SONG,lines:L}=o,bars=o.bars||2,half=o.half??bars/2;
  const word=(w,c)=>{const d=document.createElement('span');d.className='w';d.textContent=w;d.style.setProperty('--mc',c);return d};
+ if(o.times){/* カラオケ方式: 全行を最初から表示し、実測した歌唱タイミング(o.times=[[行頭ms,[次語の開始ms]],...], o.end)で語ごとに色変え */
+  box.classList.add('kara');const K=[];
+  const setBg=i=>{const [,,im,c]=L[i];b.style.background=`radial-gradient(ellipse at 50% 30%,${c}66 0%,${c}00 60%),radial-gradient(ellipse at 50% 18%,#2f5590 0%,#16284a 55%,#0a1120 100%)`;
+   const old=box.querySelector('img');if(old)old.remove();
+   if(im)box.insertAdjacentHTML('afterbegin',`<img src="${o.img+im}" style="--mc:${c}" alt="">`)};
+  const build=()=>{const t=word('♪ 覚えうた ♪','#fff200');t.classList.add('kt');box.appendChild(t);
+   L.forEach(([a,c,,col])=>{const ln=document.createElement('div');ln.className='kl';const els=[a,c].map(w=>{const s=document.createElement('span');s.className='kw';s.textContent=w;s.style.setProperty('--mc',col);ln.appendChild(s);return s});box.appendChild(ln);K.push(els)});setBg(0)};
+  const cs=[[0,build]];
+  o.times.forEach(([st,ws],i)=>{cs.push([st,()=>{if(i>0){K[i-1].forEach(s=>{s.classList.remove('cur');s.classList.add('done')});setBg(i);el('flash','',b)}
+    K[i][0].classList.add('cur');$('#sub').innerHTML='♪ '+L[i][0]+'　'+L[i][1];if(y)y.act('hop')}]);
+   ws.forEach(wt=>{cs.push([wt,()=>{K[i][0].classList.remove('cur');K[i][0].classList.add('done');K[i][1].classList.add('cur')}])})});
+  cs.push([o.end,()=>{box.innerHTML='';if(y)y.act('bow');box.appendChild(word('♪ おぼえた？ ♪','#fff200'))}]);
+  cueMs(cs,SONG);return}
  const show=(w,i,first)=>{const [,,im,c]=L[i];
    if(first){box.innerHTML='';el('flash','',b);b.style.background=`radial-gradient(ellipse at 50% 30%,${c}66 0%,${c}00 60%),radial-gradient(ellipse at 50% 18%,#2f5590 0%,#16284a 55%,#0a1120 100%)`;
     if(im)box.insertAdjacentHTML('beforeend',`<img src="${o.img+im}" style="--mc:${c}${o.gray===i?';filter:grayscale(1)':''}" alt="">`)}
@@ -459,7 +479,7 @@ const S=[
  {c:'c5',cam:FULL,say:'幕府は、外国船を打ち払う命令をゆるめます。そして1853年、ペリーの黒船がやって来ました。時代は、幕末へと向かいます。',
   run(){marker('edo','江戸',{color:C.ai,dx:12});ship([150,30],[141.5,34.6],{black:true,dur:4500,flag:false,label:'外国船'});after(3800,()=>stamp('そして幕末へ'))}},
  {c:'song',cam:EDO,say:'ここで、覚えうた！　江戸の町は、百万人。元禄文化、花開く。飢饉のあと、改革進む。寺子屋学び、江戸終わる。',
-  run(){sing({T0:5364,BAR:2400,SONG:36614,bars:3,img:IMG,lines:[['江戸の町は','百万人','wave.jpg','#7fd3ff'],['元禄文化','花開く','fuji_red.jpg','#fff200'],['飢饉のあと','改革進む','terakoya.jpg','#ffb36b'],['寺子屋学び','江戸終わる','wave.jpg','#7ddc6a']]})}},
+  run(){sing({T0:5364,BAR:2400,SONG:36614,bars:3,img:IMG,times:[[5380,[8899]],[13162,[17328]],[20325,[23948]],[28159,[32412]]],end:36614,lines:[['江戸の町は','百万人','wave.jpg','#7fd3ff'],['元禄文化','花開く','fuji_red.jpg','#fff200'],['飢饉のあと','改革進む','terakoya.jpg','#ffb36b'],['寺子屋学び','江戸終わる','wave.jpg','#7ddc6a']]})}},
  {c:'res',cam:FULL,say:'人口がふえた時代に元禄文化が生まれ、止まった時代に学問と化政文化が育ち、飢饉のたびに改革が始まる。江戸時代は、人と米と自然、そして世界の動きがつむいだ、260年の物語だったのです。',
   run(){sum([['① ふえる（17世紀）',['<b>新田開発</b>で人口2倍','江戸は100万都市','→ <b>元禄文化</b>']],
         ['②③ 止まる（18世紀）',['富士山噴火・<b>享保の飢饉</b>','→ <b>享保の改革</b>・サツマイモ・<b>蘭学</b>','<b>浅間山</b>・<b>天明の飢饉</b>','→ 田沼失脚・<b>寛政の改革</b>']],
