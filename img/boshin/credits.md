@@ -11,3 +11,5 @@
 - hijikata.jpg: 土方歳三写真（田本研造）— Wikimedia Commons (File:Hijikata Toshizo.jpg), パブリックドメイン
 - goryokaku_plan.jpg: 五稜郭平面図（19世紀）— Wikimedia Commons (File:GoryokakuPlanLarge.jpg), パブリックドメイン
 - hakodate_office.png: 箱館奉行所（1868年）— Wikimedia Commons (File:Hakodate Magistrate's Office 1868.png), パブリックドメイン
+
+（2026-12-07 デプロイ再実行のための更新）
